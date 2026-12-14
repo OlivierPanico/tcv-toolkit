@@ -7,6 +7,7 @@
 #       the studied shot. 
 
 
+
 #=== imports ===#
 #General imports
 import math as mp
@@ -31,7 +32,7 @@ import MDSplus as mds
 ### ========== ###
 ### PARAMETERS ###
 ### ========== ###
-# cmap=plt.cm.viridis #'viridis'
+cmap=plt.cm.viridis #'viridis'
 # cmap=plt.cm.jet #'jet'
 # cmap = plt.cm.plasma
 
@@ -51,16 +52,21 @@ cdict = {'red':   [[0.0,  0.0, 0.0],
 
 # color_list = ['xkcd:blue', 'xkcd:red', 'xkcd:forest green', 'xkcd:teal', 'xkcd:orange', 'xkcd:magenta', 'brown', 'pink', 'grey', 'black']
 
+### =========================== ###
+### local plot parameters 
+# cmap = None
 color_list = ['red', 'blue', 'purple', 'green', 'xkcd:orange', 'xkcd:magenta', 'brown', 'pink', 'grey', 'black']
 
-color_list = ['green', 'blue', 'red',  'purple']
+# color_list = ['green', 'blue', 'red',  'purple']
 
-from matplotlib.colors import ListedColormap
-cmap = ListedColormap(color_list)
+# from matplotlib.colors import ListedColormap
+# cmap = ListedColormap(color_list)
 
 marker_list = ['+', 'x', 's', 'o', 'v', '^', '<', '>', 'p', 'P', '*', 'h', 'H', 'X', 'd', '|', '_']
 
-marker_list = ['o', '^', 's', 'D', 'x', 'v', '<', '>', 'p', 'h']
+# marker_list = ['o', '^', 's', 'D', 'x', 'v', '<', '>', 'p', 'h']
+### =========================== ###
+
 
 ### INTERACTIVE FIGURES ###
 # from DBS.io.utils import run_line_magic
@@ -194,7 +200,7 @@ def plot_time(array, t, rho, rho_list, array_err=None, ax=None, tmin=0, tmax=-1,
             ax.fill_between(t, array_loc-array_err_loc, array_loc+array_err_loc, color=color, alpha=0.2)
     if legend:
         ax.legend(fontsize='10')
-    ax.set_xlabel('T [s]')
+        ax.set_xlabel('T [s]')
     # ax.ticklabel_format(axis='y', style='sci', scilimits=(19,19))
 
     return ax  
@@ -524,12 +530,15 @@ class TCVShot():
         self.cxrs_ti_err_raw_4 = self.tree.getNode('\RESULTS::CXRS_004.TI:ERR').data()
         self.cxrs_time_raw_4 = self.tree.getNode('\RESULTS::CXRS_004.TI').getDimensionAt(1).data()
         self.cxrs_rho_raw_4 = self.tree.getNode('\RESULTS::CXRS_004.TI').getDimensionAt(0).data()
-        
+
+        ### CXRS_VI_TOR IS DEPRECATED        
         #Careful => vtor corresponds only to vi_raw_1 (default)
-        self.cxrs_vtor_raw = self.tree.getNode('\RESULTS::CXRS.VI_TOR').data()
-        self.cxrs_vtor_err_raw = self.tree.getNode('\RESULTS::CXRS.VI_TOR:ERR').data()
+        # self.cxrs_vtor_raw = self.tree.getNode('\RESULTS::CXRS.VI_TOR').data()
+        # self.cxrs_vtor_err_raw = self.tree.getNode('\RESULTS::CXRS.VI_TOR:ERR').data()
         
         #Not sure of the difference between the vi_tor node and the detailed vi 1 & 2
+        self.cxrs_time_vtor_raw_1 = self.tree.getNode('\RESULTS::CXRS_001.VI').getDimensionAt(1).data()
+        self.cxrs_time_vtor_raw_2 = self.tree.getNode('\RESULTS::CXRS_002.VI').getDimensionAt(1).data()
         self.cxrs_vi_raw_1 = self.tree.getNode('\RESULTS::CXRS_001.VI').data()
         self.cxrs_vi_raw_2 = self.tree.getNode('\RESULTS::CXRS_002.VI').data()
         self.cxrs_vi_err_raw_1 = self.tree.getNode('\RESULTS::CXRS_001.VI:ERR').data()
@@ -628,13 +637,13 @@ class TCVShot():
         print('\n Loading Ip')
         
         try:
-            self.ip = self.tree.getNode('\MAGNETICS::IPLASMA').data()
-            self.ip_time = self.tree.getNode('\MAGNETICS::IPLASMA').getDimensionAt(0).data()
+            self.ip = self.tree.getNode('\MAGNETICS::IPLASMA:TRAPEZE').data()
+            self.ip_time = self.tree.getNode('\MAGNETICS::IPLASMA:TRAPEZE').getDimensionAt(0).data()
             self.tag_ip = True
         except:
             print('No Ip data')
             self.tag_ip = False
-        
+
         try:
             self.ip_ref = self.tree.getNode('\PCS::DRAW_REFS:REF_013').data()
             self.ip_ref_time = self.tree.getNode('\PCS::DRAW_REFS:REF_013').getDimensionAt(0).data()
@@ -642,6 +651,19 @@ class TCVShot():
         except:
             print('No Ip ref data')
             self.tag_ip_ref = False
+
+    def get_vloop(self):
+        print('\n Loading Vloop')
+        
+        try:
+            self.vloop = self.tree.getNode('\MAGNETICS::VLOOP').data()
+            self.vloop_time = self.tree.getNode('\MAGNETICS::VLOOP').getDimensionAt(0).data()
+            self.tag_vloop = True
+        except:
+            print('No Vloop data')
+            self.tag_vloop = False
+
+
 
 
     def get_FIR(self):
@@ -687,6 +709,17 @@ class TCVShot():
             print('No H factor data')
             self.tag_h_factor = False
             self.h_factor_model = ''
+            
+    def get_li(self):
+        print('\n Loading li data')
+        
+        try:
+            self.li = self.tree.getNode('\results::l_i').data()
+            # self.li_time = self.tree.getNode('\results::l_i').getDimensionAt(1).data()
+            self.tag_li = True
+        except:
+            print('No li data')
+            self.tag_li = False
 
 
     def get_mag_eq_object(self, time):

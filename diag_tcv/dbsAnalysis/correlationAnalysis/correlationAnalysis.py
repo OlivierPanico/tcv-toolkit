@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from diag_tcv.dbsAnalysis.correlationAnalysis.modeCorrelation import isModeCorrelation
 from diag_tcv.dbsAnalysis.correlationAnalysis.getRawData import get_raw_signals
 from diag_tcv.dbsAnalysis.correlationAnalysis.correlationFunctions import full_coherence_analysis
-import diag_tcv.utils.myMplStyle 
+# import diag_tcv.utils.myMplStyle 
 
 #DBS
 from DBS.io.read import get_DBS_params #Channels params (dt, freq, ...)
@@ -38,8 +38,9 @@ from diag_tcv.dbsAnalysis.correlationAnalysis.correlationDataPascale.readCorrela
 ### ========== ###
 # cmap='viridis'
 # cmap='jet'
-cmap='Dark2'
-markers = ['o', '^', 's', 'D', 'x', 'v', '<', '>', 'p', 'h']
+# cmap='Dark2'
+# markers = ['o', '^', 's', 'D', 'x', 'v', '<', '>', 'p', 'h']
+
 ### PHYSICAL CONSTANTS ###
 
 
@@ -171,7 +172,7 @@ class CorrelationAnalysis(TCVShot):
         self.processedData['sweep'+str(isweep)]['data_hop'] = data_hop
         
         
-    def plot_freq_pattern_sweep(self, isweep=1, title=None, returnfig=False):
+    def plot_freq_pattern_sweep(self, isweep=1, title=None, markersize=10, returnfig=False):
         '''
         Plot the pattern used for the given sweep
         '''
@@ -189,11 +190,11 @@ class CorrelationAnalysis(TCVShot):
             ax.set_title(title)
             
         if self.same_nbpts_per_freq==True:
-            ax.plot(t0F_structured_ref, freq_ref, color='blue', marker='o',linestyle='', label='reference channel')
-            ax.plot(t0F_structured_hop, freq_hop, color='red', marker='^',linestyle='', label='hopping channel')
+            ax.plot(t0F_structured_ref, freq_ref, color='blue', marker='o',linestyle='', label='reference channel', markersize=markersize)
+            ax.plot(t0F_structured_hop, freq_hop, color='red', marker='^',linestyle='', label='hopping channel', markersize=markersize)
         else:
-            ax.scatter(t0F_structured_ref, freq_ref, color='blue', marker='o',linestyle='', label='reference channel')
-            ax.plot(t0F_structured_hop, freq_hop, color='red', marker='^',linestyle='', label='hopping channel')
+            ax.scatter(t0F_structured_ref, freq_ref, color='blue', marker='o',linestyle='', label='reference channel', markersize=markersize)
+            ax.plot(t0F_structured_hop, freq_hop, color='red', marker='^',linestyle='', label='hopping channel', markersize=markersize)
             arrow_length = np.diff(data_ref.params.t0F)
             
             for i in range(len(freq_ref)):
@@ -344,6 +345,9 @@ class CorrelationAnalysis(TCVShot):
         self.processedData['sweep'+str(isweep)]['beam3d_interface_hop'] = beam3d_interface_hop
         self.processedData['sweep'+str(isweep)]['rho_list_ref'] = output_ref.rho
         self.processedData['sweep'+str(isweep)]['rho_list_hop'] = output_hop.rho
+        
+        self.processedData['sweep'+str(isweep)]['k_perp_ref'] = output_ref.k_perp
+        self.processedData['sweep'+str(isweep)]['k_perp_hop'] = output_hop.k_perp
         
         if retdata:
             return output_ref.rho, output_hop.rho
@@ -679,7 +683,7 @@ class CorrelationAnalysis(TCVShot):
                                                                                         'rho_hop_err_plus':rho_hop_err_plus, 'rho_hop_err_minus':rho_hop_err_minus,
                                                                                         'maxcorr':maxcorr_list, 'raw_maxspectralcoh':raw_maxspectralcoh_list,
                                                                                         'fit_maxspectralcoh':fit_maxspectralcoh_list, 'err_fit_maxspectralcoh_list':err_fit_maxspectralcoh_list,
-                                                                                        'max_corr_delay_list': max_corr_delay_list}
+                                                                                        'max_corr_delay_list': max_corr_delay_list, 'k_perp_ref': self.processedData['sweep'+str(isweep)]['k_perp_ref'][plat_indices[0]:plat_indices[1]+1], 'k_perp_hop': self.processedData['sweep'+str(isweep)]['k_perp_hop'][plat_indices[0]:plat_indices[1]+1]}
             
 
         if retdata:
